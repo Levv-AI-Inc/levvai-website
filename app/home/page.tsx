@@ -39,6 +39,9 @@ import {
   type LevvTone,
 } from '@/components/ui/levv-app'
 import { MOCK_WORKERS } from '@/lib/mockWorkers'
+import { useTenant } from '@tenancy/TenantProvider'
+import { Loading } from '@tenancy/ui'
+import TenantHome from './_components/TenantHome'
 
 interface ChatMessage {
   role: 'user' | 'nova'
@@ -445,7 +448,21 @@ function csrfHeaders() {
   return csrfToken ? { 'X-CSRFToken': csrfToken } : {}
 }
 
+// HOME-12: a configured tenant gets its own Home; every other tenant keeps the product's.
 export default function Home() {
+  const { config, loading } = useTenant()
+  if (loading && !config) {
+    return (
+      <LevvPage>
+        <Loading />
+      </LevvPage>
+    )
+  }
+  if (config?.tenant.configured) return <TenantHome />
+  return <ProductHome />
+}
+
+function ProductHome() {
   const router = useRouter()
   const [clockTime, setClockTime] = useState('')
   const [input, setInput] = useState('')

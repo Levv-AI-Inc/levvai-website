@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 
 import RequiredIndicator from '@/components/ui/RequiredIndicator'
 import { Button } from '@/components/ui/button'
-import { isTenantHost, normalizeHost } from '@/lib/tenant'
+import { isTenantHost, normalizeHost, tenantSubdomain } from '@/lib/tenant'
 import { cn } from '@/lib/utils'
 
 type Mode = 'login' | 'register'
@@ -117,13 +117,7 @@ export default function TenantLoginPage() {
       const isTenant = isTenantHost(host, baseDomain)
       setTenantHost(isTenant)
 
-      if (isTenant && host.endsWith(`.${baseDomain}`)) {
-        const subdomain = host.slice(0, -(`.${baseDomain}`.length))
-        const tenant = subdomain.split('.')[0] || null
-        setTenantName(tenant)
-      } else {
-        setTenantName(null)
-      }
+      setTenantName(tenantSubdomain(host, baseDomain))
     }
   }, [])
 
@@ -338,7 +332,12 @@ export default function TenantLoginPage() {
               : 'Your account has been created. Please sign in.',
         })
       } else {
-        const nextPath = cleanNextPath(searchParams.get('next'), '/home')
+        // The server knows each person's home (a worker's is the worker portal).
+        const serverHome =
+          body && typeof body === 'object' && typeof (body as { redirect_to?: unknown }).redirect_to === 'string'
+            ? (body as { redirect_to: string }).redirect_to
+            : null
+        const nextPath = cleanNextPath(searchParams.get('next') || serverHome, '/home')
         const homeTarget = origin ? `${origin}${nextPath}` : nextPath
         window.location.assign(homeTarget)
         return

@@ -22,6 +22,11 @@ export function isTenantHost(
   ) {
     return false
   }
+  // Local development: <tenant>.localhost stands for <tenant>.levvai.com.
+  if (normalizedHost.endsWith('.localhost')) {
+    const subdomain = normalizedHost.slice(0, -'.localhost'.length)
+    return Boolean(subdomain && !RESERVED_SUBDOMAINS.has(subdomain))
+  }
   if (!normalizedBaseDomain) return false
   if (normalizedHost.endsWith('.run.app')) return false
   if (normalizedHost === normalizedBaseDomain) return false
@@ -32,4 +37,15 @@ export function isTenantHost(
     -(`.${normalizedBaseDomain}`.length)
   )
   return Boolean(subdomain && !RESERVED_SUBDOMAINS.has(subdomain))
+}
+
+/** The tenant's subdomain, from <tenant>.<base domain> or <tenant>.localhost. */
+export function tenantSubdomain(
+  host: string,
+  baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN ?? DEFAULT_BASE_DOMAIN
+) {
+  const normalizedHost = normalizeHost(host)
+  if (!isTenantHost(normalizedHost, baseDomain)) return null
+  const suffix = normalizedHost.endsWith('.localhost') ? '.localhost' : `.${normalizeHost(baseDomain)}`
+  return normalizedHost.slice(0, -suffix.length).split('.')[0] || null
 }

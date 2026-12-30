@@ -21,6 +21,8 @@
      "@/*": ["./app/*"],
      "@/lib/*": ["./lib/*"],
      "@flow-studio/*": ["./src/flow-studio/*"],
+     "@tenancy/*": ["./src/tenancy/*"],
+     "@tenants/*": ["./src/tenants/*"],
      "@flow-studio-ui/*": ["./src/components/flow-studio/*"],
      "@flow-studio-runs/*": ["./src/components/runs/*"]
 },

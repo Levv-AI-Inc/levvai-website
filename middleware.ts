@@ -15,9 +15,15 @@ const INTERNAL_PATH_PREFIXES = [
   '/requests',
   '/runs',
   '/services',
+  '/shifts',
+  '/supplier',
+  '/supplier-records',
   '/suppliers',
+  '/worker',
   '/workers',
 ]
+// Pages under a protected prefix that a person reaches before signing in.
+const PUBLIC_PATH_PREFIXES = ['/worker/join/']
 
 function hasSessionCookie(request: NextRequest): boolean {
   return Boolean(request.cookies.get('sessionid')?.value)
@@ -31,6 +37,7 @@ function getRequestHost(request: NextRequest): string {
 }
 
 function isInternalPath(pathname: string): boolean {
+  if (PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false
   return INTERNAL_PATH_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
@@ -89,7 +96,11 @@ export const config = {
     '/requests/:path*',
     '/runs/:path*',
     '/services/:path*',
+    '/shifts/:path*',
+    '/supplier/:path*',
+    '/supplier-records/:path*',
     '/suppliers/:path*',
+    '/worker/:path*',
     '/workers/:path*',
   ],
 }

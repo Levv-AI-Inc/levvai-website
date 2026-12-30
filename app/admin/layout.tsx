@@ -6,6 +6,7 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useSession } from '../session-context'
+import { useTenant } from '@tenancy/TenantProvider'
 
 const ROLE_ADMIN = 'admin'
 
@@ -49,6 +50,13 @@ const ADMIN_NAV = [
   { label: 'Configuration', href: '/admin/configuration' },
 ]
 
+// A configured tenant's Settings: only the pages its parts use.
+const TENANT_ADMIN_NAV = [
+  { label: 'People and access', href: '/admin/people' },
+  { label: 'Modules', href: '/admin/modules' },
+  { label: 'Compliance policies', href: '/admin/policies' },
+]
+
 export default function AdminLayout({
   children,
 }: {
@@ -57,6 +65,8 @@ export default function AdminLayout({
   const router = useRouter()
   const pathname = usePathname()
   const session = useSession()
+  const tenant = useTenant()
+  const nav = tenant.config?.tenant.configured ? TENANT_ADMIN_NAV : ADMIN_NAV
   const [isAuthorized, setIsAuthorized] = useState(false)
   const [checkingAccess, setCheckingAccess] = useState(true)
   const hasAuthorizedRef = useRef(false)
@@ -150,7 +160,7 @@ export default function AdminLayout({
         </div>
 
         <nav aria-label="Admin settings" className="flex gap-px overflow-x-auto lg:block lg:space-y-px lg:overflow-visible">
-          {ADMIN_NAV.map((item) => {
+          {nav.map((item) => {
             const isActive =
               pathname === item.href ||
               pathname.startsWith(item.href + '/') ||

@@ -29,6 +29,9 @@ import { CWRequestProvider } from './requests/new/job/context/CWRequestContext'
 import { LevvBrand } from './components/ui/levv-app'
 import { fontDisplay, fontSans } from './fonts'
 import { SessionProvider, type SessionUser } from './session-context'
+import { BellOrDefault, BrandOrDefault, NavOrDefault, SideGuard, SkinApplier, isWorkerPortalPath, useConfiguredMenu } from '@tenancy/Shell'
+import { PoweredByLevv } from '@tenancy/TenantNav'
+import { TenantProvider } from '@tenancy/TenantProvider'
 
 const ROLE_ADMIN = 'admin'
 
@@ -198,6 +201,7 @@ export default function RootLayout({
     pathname.startsWith('/auth') ||
     pathname.startsWith('/demo') ||
     pathname.startsWith('/flow-studio') ||
+    isWorkerPortalPath(pathname) ||
     pathname.startsWith('/tenant-not-found')
   useEffect(() => {
     setMobileNavOpen(false)
@@ -373,7 +377,7 @@ export default function RootLayout({
       <html lang="en" className={fontClasses}>
         {head}
         <body className="min-h-screen bg-[var(--ground)] font-sans text-slate-900">
-          {children}
+          <TenantProvider reloadKey={isWorkerPortalPath(pathname) ? pathname : undefined}>{children}</TenantProvider>
         </body>
       </html>
     )
@@ -383,6 +387,9 @@ export default function RootLayout({
     <html lang="en" className={fontClasses}>
       {head}
       <body className="levv-auth-shell flex min-h-screen bg-[var(--ground)] font-sans text-slate-950">
+        <TenantProvider reloadKey={sessionUser?.email}>
+        <SkinApplier />
+        <SideGuard />
         {mobileNavOpen ? (
           <div
             aria-hidden
@@ -409,7 +416,7 @@ export default function RootLayout({
               className="flex items-center gap-3 rounded-lg"
               aria-label="LEVVAI home"
             >
-              <LevvBrand compact={sidebarCollapsed} />
+              <BrandOrDefault collapsed={sidebarCollapsed} fallback={<LevvBrand compact={sidebarCollapsed} />} />
             </Link>
           </div>
 
@@ -418,6 +425,10 @@ export default function RootLayout({
               sidebarCollapsed ? 'px-2.5' : 'px-3'
             }`}
           >
+            <NavOrDefault
+              collapsed={sidebarCollapsed}
+              fallback={
+                <>
             <NavSection label="Main" collapsed={sidebarCollapsed}>
               <NavItem
                 label="Home"
@@ -517,8 +528,12 @@ export default function RootLayout({
                 />
               ) : null}
             </NavSection>
+                </>
+              }
+            />
           </nav>
 
+          <PoweredByLevv collapsed={sidebarCollapsed} />
           <div className="hidden border-t border-[var(--rail-line)] p-2.5 lg:block">
             <button
               type="button"
@@ -555,6 +570,8 @@ export default function RootLayout({
             <PageSearch isAdmin={isAdmin} />
 
             <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              <BellOrDefault
+                fallback={
               <button
                 type="button"
                 aria-label="Notifications"
@@ -563,6 +580,8 @@ export default function RootLayout({
                 <Bell className="h-[18px] w-[18px]" />
                 <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-rose-500 ring-2 ring-white" />
               </button>
+                }
+              />
               <div className="h-6 w-px bg-[var(--line)]" />
               {sessionUser && (
                 <AccountMenu
@@ -584,6 +603,7 @@ export default function RootLayout({
             </SessionProvider>
           </main>
         </div>
+        </TenantProvider>
       </body>
     </html>
   )
@@ -596,17 +616,23 @@ function PageSearch({ isAdmin }: { isAdmin: boolean }) {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
+  const tenantMenu = useConfiguredMenu()
 
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase()
     if (!normalized) return []
 
-    return PAGE_SEARCH_ITEMS.filter((item) => {
+    const items: PageSearchItem[] = tenantMenu
+      ? tenantMenu.flatMap((section) =>
+          section.items.map((item) => ({ label: item.label, href: item.href, section: section.label || 'Main' })),
+        )
+      : PAGE_SEARCH_ITEMS
+    return items.filter((item) => {
       if (item.adminOnly && !isAdmin) return false
       const searchable = `${item.label} ${item.section} ${item.keywords || ''}`.toLowerCase()
       return searchable.includes(normalized)
     }).slice(0, 8)
-  }, [isAdmin, query])
+  }, [isAdmin, query, tenantMenu])
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
