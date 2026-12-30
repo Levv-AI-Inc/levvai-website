@@ -394,7 +394,15 @@ export default function AIAutomationPage() {
 
   return (
     <main className="min-h-screen bg-gray-50/50 pb-20 font-sans text-slate-900">
-      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_300px] gap-12 px-10 py-12">
+      <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10">
+        <SOWProgress
+          currentStep="ai-automation"
+          workType={sow.workType}
+          beforeNavigate={saveDraft}
+          completedSteps={sow.completedSteps}
+        />
+
+        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-10">
           <header className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-600">
@@ -519,13 +527,6 @@ export default function AIAutomationPage() {
         </div>
 
         <aside className="sticky top-12 h-fit space-y-4">
-          <SOWProgress
-            currentStep="ai-automation"
-            workType={sow.workType}
-            beforeNavigate={saveDraft}
-            completedSteps={sow.completedSteps}
-          />
-
           <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-6">
             <div className="mb-4 flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-indigo-600" />
@@ -553,6 +554,7 @@ export default function AIAutomationPage() {
             )}
           </div>
         </aside>
+        </div>
       </div>
     </main>
   )

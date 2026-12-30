@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { flushSync } from 'react-dom'
-import { CheckCircle2, Circle } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { SOWProgressStep } from '../context'
 
 type StepDefinition = {
@@ -35,12 +35,19 @@ export function SOWProgress({
   const completedStepSet = new Set(completedSteps)
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-6">
-        SOW Progress
-      </h3>
-      <nav className="space-y-6">
-        {STEPS.map((step, index) => {
+    <nav
+      aria-label="SOW request progress"
+      className="rounded-[16px] border border-[#dce5f1] bg-white px-4 py-3 shadow-[0_10px_30px_-26px_rgba(15,23,42,0.35)]"
+    >
+      <div className="flex items-center gap-4">
+        <span className="shrink-0 rounded-full bg-[#eaf2ff] px-3 py-1.5 text-xs font-bold text-[#2563eb]">
+          Step {currentIndex + 1} of {STEPS.length}
+        </span>
+        <span className="ml-auto text-xs font-semibold text-[#101b3c] sm:hidden">
+          {STEPS[currentIndex]?.label}
+        </span>
+        <ol className="hidden min-w-0 flex-1 items-center sm:flex">
+          {STEPS.map((step, index) => {
           const status =
             index === currentIndex
               ? 'active'
@@ -51,73 +58,76 @@ export function SOWProgress({
             step.id === 'scope' && workType
               ? `${step.href}?workType=${encodeURIComponent(workType)}`
               : step.href
+          const canNavigate =
+            index <= currentIndex || completedStepSet.has(step.id)
+          const stepContent = (
+            <>
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition-colors ${
+                  status === 'complete'
+                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                    : status === 'active'
+                      ? 'border-[#2563eb] bg-[#2563eb] text-white shadow-[0_0_0_4px_rgba(37,99,235,0.12)]'
+                      : 'border-[#cbd5e1] bg-white text-[#64748b]'
+                }`}
+              >
+                {status === 'complete' ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span
+                className={`hidden truncate text-xs font-semibold lg:block ${
+                  status === 'active'
+                    ? 'text-[#101b3c]'
+                    : status === 'complete'
+                      ? 'text-[#334155]'
+                      : 'text-[#94a3b8]'
+                }`}
+              >
+                {step.label}
+              </span>
+            </>
+          )
 
           return (
-            <StatusItem
+            <li
               key={step.id}
-              label={step.label}
-              status={status}
-              href={index <= currentIndex || completedStepSet.has(step.id) ? href : undefined}
-              beforeNavigate={beforeNavigate}
-            />
+              className={`flex min-w-0 items-center ${index < STEPS.length - 1 ? 'flex-1' : ''}`}
+            >
+              {canNavigate ? (
+                <Link
+                  href={href}
+                  onClick={() => {
+                    if (beforeNavigate) flushSync(beforeNavigate)
+                  }}
+                  aria-current={status === 'active' ? 'step' : undefined}
+                  className="flex min-w-0 items-center gap-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100"
+                >
+                  {stepContent}
+                </Link>
+              ) : (
+                <div
+                  aria-disabled="true"
+                  className="flex min-w-0 cursor-not-allowed items-center gap-2"
+                >
+                  {stepContent}
+                </div>
+              )}
+              {index < STEPS.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className={`mx-3 h-px min-w-3 flex-1 ${
+                    status === 'complete' ? 'bg-emerald-300' : 'bg-[#dbe3ee]'
+                  }`}
+                />
+              ) : null}
+            </li>
           )
         })}
-      </nav>
-    </div>
-  )
-}
-
-function StatusItem({
-  label,
-  status,
-  href,
-  beforeNavigate,
-}: {
-  label: string
-  status: 'complete' | 'active' | 'pending'
-  href?: string
-  beforeNavigate?: () => void
-}) {
-  const content = (
-    <>
-      {status === 'complete' ? (
-        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-      ) : status === 'active' ? (
-        <span className="w-5 h-5 rounded-full border-2 border-cyan-500 flex items-center justify-center">
-          <span className="w-2 h-2 rounded-full bg-cyan-500" />
-        </span>
-      ) : (
-        <Circle className="w-5 h-5 text-gray-200" />
-      )}
-      <span className={`text-sm font-bold tracking-tight transition-colors group-hover:text-cyan-700 ${status === 'active' ? 'text-gray-900' : 'text-gray-400'}`}>
-        {label}
-      </span>
-    </>
-  )
-
-  if (!href) {
-    return (
-      <div
-        aria-disabled="true"
-        className="flex w-full cursor-not-allowed items-center gap-3 rounded-lg text-left opacity-70"
-      >
-        {content}
+        </ol>
       </div>
-    )
-  }
-
-  return (
-    <Link
-      href={href}
-      onClick={() => {
-        if (beforeNavigate) {
-          flushSync(beforeNavigate)
-        }
-      }}
-      aria-current={status === 'active' ? 'step' : undefined}
-      className="group flex w-full cursor-pointer items-center gap-3 rounded-lg text-left transition focus:outline-none focus:ring-2 focus:ring-cyan-100"
-    >
-      {content}
-    </Link>
+    </nav>
   )
 }

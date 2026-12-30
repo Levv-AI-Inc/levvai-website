@@ -374,7 +374,14 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-10 grid grid-cols-[1fr_260px] gap-10">
+    <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10">
+      <SOWProgress
+        currentStep="review"
+        workType={sow.workType}
+        completedSteps={sow.completedSteps}
+      />
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
       {/* LEFT */}
       <div className="space-y-10">
         <div>
@@ -791,12 +798,6 @@ export default function ReviewPage() {
 
       {/* RIGHT STATUS */}
       <div className="sticky top-10 h-fit space-y-4">
-        <SOWProgress
-          currentStep="review"
-          workType={sow.workType}
-          completedSteps={sow.completedSteps}
-        />
-
         {aiAutomation.length > 0 && (
           <div
             className={`mt-5 rounded-xl border p-4 ${
@@ -836,6 +837,7 @@ export default function ReviewPage() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   )

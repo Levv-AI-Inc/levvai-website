@@ -70,10 +70,16 @@ export default function CreateSOWPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/50 pb-20 font-sans">
-      <div className="max-w-7xl mx-auto px-10 py-12 grid grid-cols-[1fr_300px] gap-12">
+      <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10">
+        <SOWProgress
+          currentStep="engagement"
+          workType={selected || undefined}
+          beforeNavigate={saveDraft}
+          completedSteps={sow.completedSteps}
+        />
 
         {/* Header Section */}
-        <div className="space-y-10">
+        <div className="mx-auto mt-6 max-w-5xl space-y-10">
           <header className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-600">
               <span className="bg-cyan-100 px-2 py-1 rounded">SOW Setup</span>
@@ -154,14 +160,6 @@ export default function CreateSOWPage() {
           </div>
         </div>
 
-        <aside className="sticky top-12 h-fit space-y-4 font-sans">
-          <SOWProgress
-            currentStep="engagement"
-            workType={selected || undefined}
-            beforeNavigate={saveDraft}
-            completedSteps={sow.completedSteps}
-          />
-        </aside>
       </div>
     </div>
   )
