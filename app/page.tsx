@@ -28,6 +28,8 @@ import {
 } from 'lucide-react'
 import { FormEvent, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
+import { isTenantHost } from '@/lib/tenant'
+
 const CONTACT = 'mailto:hello@levv.ai'
 
 const NAV = [
@@ -705,13 +707,17 @@ export default function LandingPage() {
   const [accessOpen, setAccessOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [developerMode, setDeveloperMode] = useState(false)
+  // A tenant's own address (clt.levvai.com) is where its people sign in.
+  const [showSignIn, setShowSignIn] = useState(false)
 
   const heroRef = useRef<HTMLElement | null>(null)
   const [overStage, setOverStage] = useState(true)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    setDeveloperMode(window.localStorage.getItem('developer') === 'true')
+    const developer = window.localStorage.getItem('developer') === 'true'
+    setDeveloperMode(developer)
+    setShowSignIn(developer || isTenantHost(window.location.host))
   }, [])
 
   // The nav sits clear on the stage, and turns white once the hero has scrolled under it.
@@ -790,7 +796,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-3 justify-self-end">
-            {developerMode ? (
+            {showSignIn ? (
               <Link href="/auth/login" className={`hidden text-sm font-medium md:inline ${UNDERLINE} ${onStage ? 'text-white/80 hover:text-white' : 'text-slate-700 hover:text-slate-950'}`}>
                 Sign in
               </Link>
@@ -824,7 +830,7 @@ export default function LandingPage() {
               ))}
             </nav>
             <div className="mt-auto grid gap-3">
-              {developerMode ? (
+              {showSignIn ? (
                 <Link href="/auth/login" className={`${TONAL_BUTTON} w-full`}>
                   Sign in
                 </Link>
